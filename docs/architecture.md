@@ -37,3 +37,64 @@ Demonstrate a practical SOC workflow in a home lab: collect endpoint telemetry, 
 | SOC dashboard (`dashboard/`) | Alert triage, investigation reports, case management, metrics | Planned |
 | Kali Linux VM | Authorized, controlled attack simulations | Installed |
 | Ubuntu Server VM | Hosts the project code now, and Wazuh later | Installed |
+
+## 3. Data Flow
+
+### End-to-end flow
+
+```text
+Windows 11 endpoint (Sysmon + Wazuh Agent)
+        |  1. raw events
+        v
+Wazuh Manager  -- applies rules (MITRE ATT&CK tagged) -->  Alert (JSON)
+        |  2. alert + related events
+        v
+Collector (Python)  -- validates and normalizes -->  SQLite
+        |  3. stored alert
+        v
+Enrichment  -- adds ATT&CK context, related events, redaction
+        |  4. evidence package
+        v
+AI triage engine  -- structured, validated output -->  Investigation report
+        |  5. report with cited evidence
+        v
+Dashboard (FastAPI + frontend)  -->  Analyst decides: Open > Investigating > Contained > Closed
+```
+
+### Stage responsibilities
+
+| Stage | Input | Output | Key rule |
+|---|---|---|---|
+| 1. Telemetry | Windows activity | Sysmon and Windows events | Collect only what detections need |
+| 2. Detection | Events | Alerts tagged with ATT&CK technique | Rule-based and testable, never AI-generated |
+| 3. Collection | Wazuh alerts | Validated records in SQLite | Reject malformed data; keep the raw alert unchanged |
+| 4. Enrichment | Stored alert | Evidence package | Redact sensitive data before it reaches the AI |
+| 5. AI triage | Evidence package | Validated report | Every claim cites an event ID; hypotheses are labeled as hypotheses |
+| 6. Case handling | Report | Case status change | Containment requires human approval |
+
+### Trust boundaries
+- **Untrusted:** all log content (command lines, file names, usernames). An attacker controls these, so they could contain text meant to manipulate the AI.
+- **Trusted:** detection rules, the application code, and the analyst.
+- The AI engine treats log content strictly as data, never as instructions, and has read-only access. It cannot take response actions.
+
+## 4. Resource Budget (8 GB RAM host)
+
+All figures below are **planning estimates to be replaced with measured values**. Record real numbers from Task Manager and VirtualBox before relying on them.
+
+| Component | Planned RAM | Notes |
+|---|---|---|
+| Windows 11 host (also the monitored endpoint) | To measure | Check idle usage in Task Manager before deciding anything else |
+| Ubuntu Server VM | To confirm | Current setting is in VirtualBox VM settings; the Python/FastAPI/SQLite phase is light |
+| Kali Linux VM | 1 GB (current) | Power on only during simulations |
+| Wazuh full stack (Manager + Indexer + Dashboard) | Deferred | The Indexer is the heaviest part; reassess after the 16 GB upgrade |
+
+### Operating rules
+1. Never run Kali and a full Wazuh stack at the same time on 8 GB.
+2. Stop VMs not in use.
+3. Measure first, then size VMs; do not guess.
+4. Evaluate a lighter Wazuh option (Manager only, alerts read from file) before the RAM upgrade. *Not yet verified against current Wazuh documentation.*
+
+### Risks specific to this layout
+- **Simulations run against the real host.** Use only benign, documented test techniques, take a restore point first, and move to a dedicated Windows VM once 16 GB is available.
+- **Sysmon and agent overhead** on the host should be measured, not assumed.
+- **Synthetic alerts** used before Wazuh is running must be labeled as synthetic and never used to calculate detection metrics.
