@@ -98,3 +98,17 @@ All figures below are **planning estimates to be replaced with measured values**
 - **Simulations run against the real host.** Use only benign, documented test techniques, take a restore point first, and move to a dedicated Windows VM once 16 GB is available.
 - **Sysmon and agent overhead** on the host should be measured, not assumed.
 - **Synthetic alerts** used before Wazuh is running must be labeled as synthetic and never used to calculate detection metrics.
+
+### Measured baseline (2026-12-18)
+
+Measured with Task Manager on the Windows 11 host after VMs had been idle for several minutes. The idle baseline varied between readings (5.8 GB and 5.0 GB in use), so treat all figures as approximate.
+
+| State | In use | Available |
+|---|---|---|
+| Windows idle, VMs off | 5.0 GB | 2.8 GB |
+| Ubuntu Server VM only | 5.5 GB | 2.3 GB |
+| Ubuntu + Kali VMs | 6.6 GB | 1.3 GB |
+
+- Ubuntu VM has about 1.4 GiB RAM assigned; about 1.1 GiB was available inside it at idle.
+- Idle Ubuntu costs the host roughly 0.5 GB; Kali adds roughly 1.1 GB.
+- **Conclusion:** the Python, FastAPI and SQLite phases fit with Ubuntu alone. Running both VMs leaves little headroom. The full Wazuh stack does not fit on this hardware.
