@@ -173,3 +173,34 @@ Each choice records the reason and the main trade-off.
 - AI provider: cloud API or local model. Decide before the AI phase; the 8 GB limit makes a local model unlikely.
 - Sigma conversion path: verify the available tooling before writing detections.
 - Alert hand-off from Wazuh to Python: API or alert file. Depends on the manager-only test.
+
+## 7. Phased Roadmap
+
+Each phase ends with a checkpoint that can be demonstrated and documented before moving on. Phases that need Wazuh wait for the manager-only test or the 16 GB upgrade, so the Python work comes first.
+
+| Phase | Goal | Checkpoint | RAM needed |
+|---|---|---|---|
+| 1. Environment foundation (done) | Ubuntu Server, SSH, Git, project folders | Commits visible on GitHub | Ubuntu only |
+| 2. Architecture and documentation | Finish this document and rename the project | Sections 1 to 7 committed and pushed | None |
+| 3. Python foundation | Virtual environment, Pydantic data models, SQLite schema | Unit tests pass on synthetic sample alerts | Ubuntu only |
+| 4. Alert pipeline | Collector, normalizer, evidence package, redaction | A sample alert becomes a stored, redacted case | Ubuntu only |
+| 5. Investigation engine | Report generation that cites evidence, output validation, prompt-injection tests | Every claim in test reports cites an event ID; failures documented | Ubuntu only; AI provider decided first |
+| 6. API and dashboard | FastAPI endpoints, triage queue, case workflow | A case moves from Open to Closed in the dashboard | Ubuntu only |
+| 7. Wazuh and endpoint telemetry | Sysmon configuration, Wazuh agent on the Windows host, manager-only test | Real Windows events appear as alerts and reach the collector | Depends on the test; likely 16 GB |
+| 8. Detection engineering | A small set of rules mapped to ATT&CK, Sigma conversion path verified | Each rule has a documented test and known false positives | As Phase 7 |
+| 9. Simulation and measurement | Benign, authorized simulations from Kali | Detection rate, false positives and latency measured and recorded | As Phase 7, Kali on |
+| 10. Portfolio polish | README, diagrams, screenshots, results, limitations | A recruiter can understand the project in five minutes | None |
+
+### Rules for every phase
+
+1. Test before moving on; record results, including failures.
+2. Alerts used before real telemetry exists are labeled synthetic and never counted in detection metrics.
+3. Commit small and often, with messages that describe what changed.
+4. Nothing disruptive runs without human approval.
+
+### Dependencies between phases
+
+- Phases 3 to 6 need only the Ubuntu VM.
+- Phase 7 depends on the manager-only experiment (or the 16 GB upgrade) and on how alerts reach the collector.
+- Phases 8 and 9 need real telemetry from Phase 7.
+- The AI provider decision must be made before Phase 5.
