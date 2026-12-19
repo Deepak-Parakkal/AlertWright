@@ -153,3 +153,23 @@ Measured with Task Manager on the Windows 11 host after VMs had been idle for se
 
 - **The host is both the endpoint and a network member.** Kali on the host-only network can reach the Windows host, so keep the Windows firewall on and test only benign, documented techniques.
 - **Host-only is not a boundary against the host itself.** Anything running on Windows can reach the lab network.
+
+## 6. Technology Decisions
+
+Each choice records the reason and the main trade-off.
+
+| Decision | Choice | Why | Trade-off |
+|---|---|---|---|
+| Backend framework | FastAPI | Python-based, validates data with Pydantic, generates API documentation automatically | One more framework to learn; Flask would be simpler for a very small app |
+| Database | SQLite | A single file with no server process, so almost no RAM cost; enough for one analyst | Weak with heavy concurrent writes; move to PostgreSQL if the project outgrows it |
+| Frontend | Plain HTML, CSS and JavaScript | No build tools or Node.js overhead on a low-RAM host; easy to read in a portfolio | Less polished than a framework; more manual code |
+| Detection logic | Wazuh rules, with Sigma as a documented source format | Wazuh rules run inside the SIEM; Sigma is a vendor-neutral way to describe detection logic | Sigma-to-Wazuh conversion is not yet verified and may need manual translation |
+| Data validation | Pydantic | Rejects malformed alerts and malformed AI output before they are stored | Strict schemas need maintenance when fields change |
+| AI integration | Undecided: cloud API or local model | A cloud API needs little RAM; a local model needs far more than this laptop has | Cloud sends data off the machine, so redaction is mandatory |
+| Version control | Git and GitHub | Reviewable history that doubles as a portfolio | Secrets and raw logs must never be committed |
+
+### Decisions still open
+
+- AI provider: cloud API or local model. Decide before the AI phase; the 8 GB limit makes a local model unlikely.
+- Sigma conversion path: verify the available tooling before writing detections.
+- Alert hand-off from Wazuh to Python: API or alert file. Depends on the manager-only test.
