@@ -1,4 +1,4 @@
-# AI-Assisted SOC Threat Detection & Incident Response Platform
+# AlertWright: AI-Assisted SOC Threat Detection & Incident Response Platform
 
 ## Overview
 
@@ -44,7 +44,7 @@ The platform is planned around five major components:
 ## Project Structure
 
 ```text
-ai-soc-platform/
+alertwright/
 ├── docs/
 ├── infrastructure/
 │   └── wazuh/
