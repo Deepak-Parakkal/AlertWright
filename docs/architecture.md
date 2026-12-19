@@ -83,9 +83,9 @@ All figures below are **planning estimates to be replaced with measured values**
 
 | Component | Planned RAM | Notes |
 |---|---|---|
-| Windows 11 host (also the monitored endpoint) | To measure | Check idle usage in Task Manager before deciding anything else |
-| Ubuntu Server VM | To confirm | Current setting is in VirtualBox VM settings; the Python/FastAPI/SQLite phase is light |
-| Kali Linux VM | 1 GB (current) | Power on only during simulations |
+| Windows 11 host (also the monitored endpoint) | About 5.0 GB in use at idle (measured) | Baseline varied between 5.0 and 5.8 GB across readings; see measured baseline below |
+| Ubuntu Server VM | About 1.4 GiB assigned | Costs the host roughly 0.5 GB at idle (measured); enough for the Python/FastAPI/SQLite phase |
+| Kali Linux VM | 1 GB assigned | Adds roughly 1.1 GB on the host when running (measured); power on only during simulations |
 | Wazuh full stack (Manager + Indexer + Dashboard) | Deferred | The Indexer is the heaviest part; reassess after the 16 GB upgrade |
 
 ### Operating rules
