@@ -1,0 +1,15 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets and local config
+.env
+*.key
+*.pem
+
+# Local data (never commit raw logs or databases)
+*.db
+*.sqlite3
+data/raw/
