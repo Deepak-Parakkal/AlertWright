@@ -79,9 +79,9 @@ Dashboard (FastAPI + frontend)  -->  Analyst decides: Open > Investigating > Con
 
 ## 4. Resource Budget (8 GB RAM host)
 
-All figures below are **planning estimates to be replaced with measured values**. Record real numbers from Task Manager and VirtualBox before relying on them.
+Figures below are measured where marked (Task Manager and VirtualBox, see the measured baseline below). The Wazuh row is deferred, not measured.
 
-| Component | Planned RAM | Notes |
+| Component | RAM | Notes |
 |---|---|---|
 | Windows 11 host (also the monitored endpoint) | About 5.0 GB in use at idle (measured) | Baseline varied between 5.0 and 5.8 GB across readings; see measured baseline below |
 | Ubuntu Server VM | About 1.4 GiB assigned | Costs the host roughly 0.5 GB at idle (measured); enough for the Python/FastAPI/SQLite phase |
