@@ -126,3 +126,30 @@ Measured with Task Manager on the Windows 11 host after VMs had been idle for se
 - What does the manager actually use in this lab, with one Windows agent?
 
 **Decision:** defer the full stack until the 16 GB upgrade. Evaluate manager-only as a measured experiment, with Kali powered off.
+
+## 5. Network Design
+
+### Current state
+
+- Ubuntu uses VirtualBox NAT, and SSH is reachable only through port forwarding (127.0.0.1:2222 to guest port 22).
+- NAT hides the VM from the network, which is safe for development but stops the VMs and the host from talking to each other directly.
+
+### Planned state (NAT plus host-only)
+
+| Machine | Adapter 1 | Adapter 2 | Purpose |
+|---|---|---|---|
+| Ubuntu VM | NAT | Host-only | NAT for updates and SSH; host-only for lab traffic |
+| Kali VM | Off during simulations | Host-only | Attack traffic stays inside the lab |
+| Windows 11 host | n/a | Host-only interface | Monitored endpoint; reaches Ubuntu over host-only |
+
+### Rules
+
+1. SIEM and dashboard ports are never forwarded to the host's real network, only reachable on the host-only network.
+2. Kali's internet-facing adapter is disabled during simulations so attack tools cannot reach outside the lab.
+3. Host-only addresses are assigned by VirtualBox; record the real addresses after setup instead of assuming them.
+4. Agent-to-manager ports must be checked against the current Wazuh documentation before configuring anything.
+
+### Risks
+
+- **The host is both the endpoint and a network member.** Kali on the host-only network can reach the Windows host, so keep the Windows firewall on and test only benign, documented techniques.
+- **Host-only is not a boundary against the host itself.** Anything running on Windows can reach the lab network.
