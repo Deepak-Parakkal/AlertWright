@@ -112,3 +112,17 @@ Measured with Task Manager on the Windows 11 host after VMs had been idle for se
 - Ubuntu VM has about 1.4 GiB RAM assigned; about 1.1 GiB was available inside it at idle.
 - Idle Ubuntu costs the host roughly 0.5 GB; Kali adds roughly 1.1 GB.
 - **Conclusion:** the Python, FastAPI and SQLite phases fit with Ubuntu alone. Running both VMs leaves little headroom. The full Wazuh stack does not fit on this hardware.
+
+### Wazuh requirements (official documentation, checked 2026-12-19)
+
+| Deployment | Official figure | Fits this laptop? |
+|---|---|---|
+| All-in-one quickstart (up to 25 agents) | 4 vCPU, 8 GiB RAM, 50 GB storage | No: the whole host has 8 GB |
+| Wazuh indexer alone | Minimum 8 GB RAM, 4 cores | No |
+| Wazuh server (manager) alone | Minimum 2 GB RAM, 2 cores; recommended 4 GB, 8 cores | Possibly: needs the Ubuntu VM raised from about 1.4 GiB; to be tested |
+
+**Open questions (not yet verified):**
+- Does a manager-only setup write alerts to a file or API that the Python collector can read?
+- What does the manager actually use in this lab, with one Windows agent?
+
+**Decision:** defer the full stack until the 16 GB upgrade. Evaluate manager-only as a measured experiment, with Kali powered off.
